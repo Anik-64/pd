@@ -1,0 +1,107 @@
+<%- include('partials/header') %>
+<body class="bg-gradient-to-r from-pink-100 to-purple-100 min-h-screen flex flex-col">
+    <div class="container mx-auto p-4 flex-grow">
+        <h1 class="text-3xl font-bold text-center text-pink-600 mb-6">Period Tracker 💖</h1>
+        
+        <!-- Average Delay Display -->
+        <div class="bg-white shadow-md rounded-lg p-4 mb-6 text-center">
+            <h2 class="text-xl font-semibold text-purple-600">
+                Average Delay: 
+                <span class="<%= status === 'late' ? 'text-red-600' : status === 'early' ? 'text-blue-600' : 'text-green-600' %>">
+                <%= avgDelayLabel %>
+                </span>
+            </h2>
+        </div>
+
+        <!-- Doctor Visit Reminder -->
+        <% 
+            const doctorVisitDate = new Date('2024-10-21T10:00:00'); 
+        %>
+        <div class="bg-yellow-100 shadow-md rounded-lg p-4 mb-6 text-center border-l-4 border-yellow-500">
+            <h2 class="text-lg font-semibold text-yellow-800">Doctor Visit Reminder 🩺</h2>
+            <p>
+                You visited the doctor on 
+                <strong>
+                    <%= doctorVisitDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) %>
+                </strong> 
+                at 
+                <strong>
+                    <%= doctorVisitDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) %>
+                </strong>.
+            </p>
+        </div>
+
+        <!-- Form to Add/Edit Period -->
+        <div class="bg-white shadow-md rounded-lg p-6 mb-6">
+        <form id="periodForm" class="flex flex-col gap-4">
+            <input type="hidden" id="editId" name="editId">
+            <div>
+            <label for="dateTime" class="block text-sm font-medium text-gray-700">Period Date & Time</label>
+            <input type="datetime-local" id="dateTime" name="dateTime" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-pink-300 focus:ring focus:ring-pink-200 focus:ring-opacity-50">
+            </div>
+            <div>
+            <label for="note" class="block text-sm font-medium text-gray-700">Note (Optional)</label>
+            <textarea id="note" name="note" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-pink-300 focus:ring focus:ring-pink-200 focus:ring-opacity-50"></textarea>
+            </div>
+            <button type="submit" id="submitButton" class="bg-pink-500 text-white font-semibold py-2 px-4 rounded-md hover:bg-pink-600 transition duration-300">Add Period</button>
+        </form>
+        </div>
+
+        <!-- Success Message Card -->
+        <div id="successMessage" class="hidden bg-pink-100 border-l-4 border-pink-500 text-pink-700 p-4 mb-6 rounded-lg">
+        <p class="font-bold">You're amazing! 💕</p>
+        <p id="successText">Period added successfully! I'm here for you, always. 😘</p>
+        </div>
+
+        <!-- Period List -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-purple-600 mb-4">Period History</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+            <thead>
+                <tr class="bg-pink-200">
+                    <th class="p-2">Date & Time</th>
+                    <th class="p-2">Note</th>
+                    <th class="p-2">Days Since Last</th>
+                    <th class="p-2">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% periods.forEach((period, index) => { %>
+                <tr class="border-b">
+                    <td class="p-2">
+                        <%= new Date(period.dateTime).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) %>
+                        <%= new Date(period.dateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) %>
+                    </td>
+                    <td class="p-2"><%= period.note || '-' %></td>
+                    <td class="p-2">
+                        <% if (index < differences.length) { 
+                            const d = differences[index];
+                            const dStr = d.toFixed(2);
+                            let colorClass = '';
+                            if (d > 30.5) { // 28.5
+                                colorClass = 'text-red-600';
+                            } else if (d < 29.5) { // 27.5
+                                colorClass = 'text-blue-600';
+                            } else {
+                                colorClass = 'text-green-600';
+                            }
+                        %>
+                        <span class="<%= colorClass %>"><%= dStr %> days</span>
+                        <% } else { %>
+                            -
+                        <% } %>
+                    </td>
+                    <td class="p-2">
+                    <button onclick="editPeriod('<%= period.id %>', '<%= period.dateTime %>', '<%= period.note %>')" class="bg-purple-500 text-white py-1 px-2 rounded-md hover:bg-purple-600 transition duration-300">Edit</button>
+                    </td>
+                </tr>
+                <% }) %>
+            </tbody>
+            </table>
+        </div>
+        </div>
+    </div>
+    <%- include('partials/footer') %>
+</body>
+</html>
